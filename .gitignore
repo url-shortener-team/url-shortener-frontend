@@ -32,3 +32,7 @@ coverage
 .env
 .env.*
 !.env.example
+
+# Auto-generated Nuxt UI type declarations
+auto-imports.d.ts
+components.d.ts
