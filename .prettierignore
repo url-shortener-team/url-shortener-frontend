@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+auto-imports.d.ts
+components.d.ts
+bun.lock
+LICENSE
