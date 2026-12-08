@@ -1,4 +1,8 @@
-const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+
+if (apiBaseUrl && !apiBaseUrl.startsWith('/')) {
+  throw new Error('VITE_API_BASE_URL must be a relative path starting with "/"')
+}
 
 interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   json?: unknown
@@ -17,10 +21,6 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  if (!apiBaseUrl) {
-    throw new Error('VITE_API_URL is not configured')
-  }
-
   const { headers, json, ...init } = options
   const requestHeaders = new Headers(headers)
   const url = `${apiBaseUrl}${path.startsWith('/') ? path : `/${path}`}`
