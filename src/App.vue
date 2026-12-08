@@ -1,7 +1,9 @@
+<script setup lang="ts">
+import { RouterView } from 'vue-router'
+</script>
+
 <template>
   <UApp>
-    <main>
-      <h1>Сервис сокращения ссылок</h1>
-    </main>
+    <RouterView />
   </UApp>
 </template>
