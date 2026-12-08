@@ -1,0 +1,117 @@
+# URL Shortener — Frontend
+
+Одностраничное приложение сервиса сокращения ссылок: создание коротких ссылок, настройка доступа и просмотр статистики переходов.
+
+## Стек
+
+- Vue 3
+- TypeScript
+- Vite
+- Bun
+- Vue Router
+- Pinia
+- TanStack Query
+- Nuxt UI
+- Tailwind CSS
+
+## Запуск
+
+Для работы нужен Bun `>= 1.3.0`.
+
+```bash
+bun install
+cp .env.example .env
+bun dev
+```
+
+Приложение запустится на `http://localhost:5173`.
+
+## Переменные окружения
+
+В `.env`:
+
+```env
+VITE_API_BASE_URL=
+AUTH_PROXY_TARGET=http://localhost:8000
+LINK_PROXY_TARGET=http://localhost:8001
+```
+
+`VITE_API_BASE_URL` — необязательный относительный префикс для API. Оставьте пустым, чтобы запросы шли на `/api/v1/...` через текущий origin.
+
+`AUTH_PROXY_TARGET` и `LINK_PROXY_TARGET` используются только dev-сервером Vite для проксирования запросов к Auth и Link. В клиентский бандл они не попадают. Порты — временные заглушки до согласования с backend-командами.
+
+Файл `.env` не хранится в репозитории, пример лежит в `.env.example`.
+
+## Скрипты
+
+| Команда              | Что делает                           |
+| -------------------- | ------------------------------------ |
+| `bun dev`            | Запускает dev-сервер Vite            |
+| `bun run build`      | Собирает проект и проверяет типы     |
+| `bun run preview`    | Открывает production-сборку          |
+| `bun run lint`       | Запускает ESLint с автоисправлением  |
+| `bun run format`     | Форматирует проект Prettier          |
+| `bun run type-check` | Проверяет TypeScript через `vue-tsc` |
+
+## Структура
+
+```text
+src/
+  api/
+    client.ts          # запросы к бэкенду
+  assets/
+    main.css           # глобальные стили
+  components/
+    LinkShortenDemo.vue
+  pages/
+    HomePage.vue
+    LinksPage.vue
+    AnalyticsPage.vue
+    ApiKeysPage.vue
+    LoginPage.vue
+    RegisterPage.vue
+    NotFoundPage.vue
+  router/
+    index.ts           # маршруты и заголовки страниц
+  App.vue
+  main.ts
+```
+
+## Маршруты
+
+| Адрес                  | Страница         |
+| ---------------------- | ---------------- |
+| `/`                    | Лендинг          |
+| `/login`               | Вход             |
+| `/register`            | Регистрация      |
+| `/links`               | Ссылки           |
+| `/links/:id/analytics` | Аналитика ссылки |
+| `/api-keys`            | API Keys         |
+| `*`                    | 404              |
+
+## Работа с API
+
+Запросы выполняются через `apiRequest` из `src/api/client.ts` по относительным путям `/api/v1/...`.
+
+Клиент:
+
+- использует `VITE_API_BASE_URL` как необязательный относительный префикс;
+- отправляет и принимает JSON;
+- обрабатывает ответы без тела;
+- приводит ошибки к `ApiError` со статусом и данными ответа.
+
+В dev-режиме Vite проксирует запросы:
+
+| Путь               | Сервис |
+| ------------------ | ------ |
+| `/api/v1/auth`     | Auth   |
+| `/api/v1/api-keys` | Auth   |
+| `/api/v1/links`    | Link   |
+
+В production те же пути должен проксировать Nginx.
+
+## Соглашения
+
+Коммиты оформляются по Conventional Commits. Перед коммитом Husky запускает Prettier, ESLint и проверку типов. Имя ветки проверяется перед пушем.
+
+Лицензия — MIT.

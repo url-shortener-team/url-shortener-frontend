@@ -1,0 +1,26 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+@theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ui-bg-muted);
+  color: var(--ui-text);
+  font-family: var(--font-sans);
+}
