@@ -22,6 +22,7 @@
     "type-check": "vue-tsc --build",
     "typecheck": "vue-tsc --build",
     "lint": "eslint . --fix --cache",
+    "lint:check": "eslint . --max-warnings 0 --cache",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky"
