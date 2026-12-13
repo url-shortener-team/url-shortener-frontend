@@ -1,17 +1,14 @@
 <template>
-  <UMain class="flex min-h-screen items-center justify-center bg-default px-4 text-default">
-    <UEmpty
-      :actions="[
-        {
-          color: 'primary',
-          icon: 'i-lucide-arrow-left',
-          label: 'На главную',
-          to: '/',
-        },
-      ]"
-      icon="i-lucide-key-round"
-      title="API Keys"
-      variant="naked"
-    />
-  </UMain>
+  <div class="flex min-h-screen flex-col bg-default text-default">
+    <AppHeader />
+
+    <UMain class="flex flex-1 items-center justify-center px-4 py-10">
+      <UEmpty
+        icon="i-lucide-key-round"
+        title="API Keys"
+        description="Здесь появятся ключи для доступа к API."
+        variant="naked"
+      />
+    </UMain>
+  </div>
 </template>

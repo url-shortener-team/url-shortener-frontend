@@ -66,32 +66,37 @@ src/
   assets/
     main.css           # глобальные стили
   components/
+    AppHeader.vue
     LinkShortenDemo.vue
   pages/
     HomePage.vue
     LinksPage.vue
     AnalyticsPage.vue
     ApiKeysPage.vue
+    AuthCallbackPage.vue
     LoginPage.vue
     RegisterPage.vue
     NotFoundPage.vue
   router/
     index.ts           # маршруты и заголовки страниц
+  stores/
+    auth.ts            # сессия пользователя
   App.vue
   main.ts
 ```
 
 ## Маршруты
 
-| Адрес                  | Страница         |
-| ---------------------- | ---------------- |
-| `/`                    | Лендинг          |
-| `/login`               | Вход             |
-| `/register`            | Регистрация      |
-| `/links`               | Ссылки           |
-| `/links/:id/analytics` | Аналитика ссылки |
-| `/api-keys`            | API Keys         |
-| `*`                    | 404              |
+| Адрес                  | Страница           |
+| ---------------------- | ------------------ |
+| `/`                    | Лендинг для гостей |
+| `/login`               | Вход               |
+| `/register`            | Регистрация        |
+| `/auth/callback`       | Вход через GitHub  |
+| `/links`               | Главная приложения |
+| `/links/:id/analytics` | Аналитика ссылки   |
+| `/api-keys`            | API Keys           |
+| `*`                    | 404                |
 
 ## Работа с API
 

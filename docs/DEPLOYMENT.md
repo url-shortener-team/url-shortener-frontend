@@ -66,7 +66,7 @@ AUTH_COOKIE_SAMESITE=lax
 
 В рабочем окружении оставляйте только реально используемые origins.
 
-Для GitHub OAuth callback URL должен указывать на публичный адрес Auth через Nginx:
+Для GitHub OAuth callback URL должен указывать на публичный адрес Auth. Для frontend-контейнера на `8080`:
 
 ```env
 GITHUB_REDIRECT_URI=http://localhost:8080/api/v1/auth/github/callback
@@ -74,7 +74,15 @@ GITHUB_FRONTEND_REDIRECT_URI=http://localhost:8080/auth/callback
 GITHUB_COOKIE_SECURE=false
 ```
 
-Конкретные значения зависят от выбранного домена и способа запуска.
+Для Vite dev-сервера на `5173` callback Auth идёт напрямую в контейнер, а возврат — на dev-сервер:
+
+```env
+GITHUB_REDIRECT_URI=http://localhost:8000/api/v1/auth/github/callback
+GITHUB_FRONTEND_REDIRECT_URI=http://localhost:5173/auth/callback
+GITHUB_COOKIE_SECURE=false
+```
+
+Callback URL в GitHub OAuth App должен совпадать с `GITHUB_REDIRECT_URI`. Конкретные значения зависят от выбранного домена и способа запуска.
 
 ## GHCR
 

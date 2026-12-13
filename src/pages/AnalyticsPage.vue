@@ -1,17 +1,14 @@
 <template>
-  <UMain class="flex min-h-screen items-center justify-center bg-default px-4 text-default">
-    <UEmpty
-      :actions="[
-        {
-          color: 'primary',
-          icon: 'i-lucide-arrow-left',
-          label: 'На главную',
-          to: '/',
-        },
-      ]"
-      icon="i-lucide-chart-no-axes-column-increasing"
-      title="Аналитика"
-      variant="naked"
-    />
-  </UMain>
+  <div class="flex min-h-screen flex-col bg-default text-default">
+    <AppHeader />
+
+    <UMain class="flex flex-1 items-center justify-center px-4 py-10">
+      <UEmpty
+        icon="i-lucide-chart-no-axes-column-increasing"
+        title="Аналитика"
+        description="Здесь появится статистика переходов по ссылке."
+        variant="naked"
+      />
+    </UMain>
+  </div>
 </template>

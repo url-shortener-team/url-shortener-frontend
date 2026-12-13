@@ -1,10 +1,13 @@
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+const authState: { accessToken?: string } = {}
 
 if (apiBaseUrl && !apiBaseUrl.startsWith('/')) {
   throw new Error('VITE_API_BASE_URL must be a relative path starting with "/"')
 }
 
 interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
+  auth?: boolean
+  csrf?: boolean
   json?: unknown
 }
 
@@ -21,11 +24,19 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const { headers, json, ...init } = options
+  const { auth, csrf, headers, json, ...init } = options
   const requestHeaders = new Headers(headers)
   const url = `${apiBaseUrl}${path.startsWith('/') ? path : `/${path}`}`
 
   requestHeaders.set('Accept', 'application/json')
+
+  if (auth && authState.accessToken) {
+    requestHeaders.set('Authorization', `Bearer ${authState.accessToken}`)
+  }
+
+  if (csrf) {
+    requestHeaders.set('X-CSRF-Protection', '1')
+  }
 
   if (json !== undefined) {
     requestHeaders.set('Content-Type', 'application/json')
@@ -34,6 +45,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const response = await fetch(url, {
     ...init,
     body: json === undefined ? undefined : JSON.stringify(json),
+    credentials: init.credentials ?? 'include',
     headers: requestHeaders,
   })
   const data = await readBody(response)
@@ -43,6 +55,10 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   }
 
   return data as T
+}
+
+export function setAccessToken(token?: string): void {
+  authState.accessToken = token
 }
 
 function getErrorMessage(data: unknown, status: number): string {
