@@ -1,5 +1,15 @@
 import { ApiError, apiRequest } from './client'
 
+export interface CreateLinkPayload {
+  expires_at?: string
+  max_uses?: number
+  original_url: string
+  password?: string
+  short_code?: string
+  title?: string
+  ttl_seconds?: number
+}
+
 export interface LinkItem {
   created_at: string
   expires_at?: string
@@ -17,11 +27,31 @@ export interface LinkItem {
 
 export type LinkStatus = 'active' | 'expired' | 'limit_reached' | 'revoked'
 
+export function createLink(payload: CreateLinkPayload): Promise<LinkItem> {
+  return apiRequest<LinkItem>('/api/v1/links', {
+    auth: true,
+    json: payload,
+    method: 'POST',
+  })
+}
+
 export function deleteLink(id: string): Promise<void> {
   return apiRequest<void>(`/api/v1/links/${id}`, {
     auth: true,
     method: 'DELETE',
   })
+}
+
+export function getCreateLinkErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 409) {
+    return 'Этот короткий код уже занят. Выберите другой.'
+  }
+
+  if (error instanceof ApiError && error.status === 422) {
+    return 'Проверьте параметры ссылки и попробуйте снова.'
+  }
+
+  return getLinkErrorMessage(error)
 }
 
 export function getLinkErrorMessage(error: unknown): string {
