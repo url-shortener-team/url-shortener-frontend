@@ -183,7 +183,7 @@ function validatePassword(state: Partial<CreateLinkForm>): FormError[] {
 </script>
 
 <template>
-  <UCard class="max-w-2xl" variant="subtle">
+  <UCard class="w-full" variant="subtle">
     <div>
       <UForm
         id="create-link-form"
