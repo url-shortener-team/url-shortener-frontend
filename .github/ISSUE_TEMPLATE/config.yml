@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: URL Shortener Kanban
+    url: https://github.com/orgs/url-shortener-team/projects/1/views/1
+    about: Доска задач проекта

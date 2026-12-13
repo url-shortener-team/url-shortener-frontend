@@ -2,6 +2,8 @@
 
 Одностраничное приложение сервиса сокращения ссылок: создание коротких ссылок, настройка доступа и просмотр статистики переходов.
 
+Документация проекта: [оглавление](docs/README.md), [архитектура](docs/ARCHITECTURE.md), [деплой](docs/DEPLOYMENT.md), [правила участия](CONTRIBUTING.md), [доска задач](https://github.com/orgs/url-shortener-team/projects/1/views/1).
+
 ## Стек
 
 - Vue 3
@@ -16,7 +18,7 @@
 
 ## Запуск
 
-Для работы нужен Bun `>= 1.3.0`.
+Для работы нужен Bun `>= 1.3.0`. Проект использует только Bun; npm, yarn и pnpm не применяются.
 
 ```bash
 bun install
@@ -38,20 +40,22 @@ LINK_PROXY_TARGET=http://localhost:8001
 
 `VITE_API_BASE_URL` — необязательный относительный префикс для API. Оставьте пустым, чтобы запросы шли на `/api/v1/...` через текущий origin.
 
-`AUTH_PROXY_TARGET` и `LINK_PROXY_TARGET` используются только dev-сервером Vite для проксирования запросов к Auth и Link. В клиентский бандл они не попадают. Порты — временные заглушки до согласования с backend-командами.
+`AUTH_PROXY_TARGET` и `LINK_PROXY_TARGET` используются только dev-сервером Vite для проксирования запросов к Auth и Link. В клиентский бандл они не попадают.
 
 Файл `.env` не хранится в репозитории, пример лежит в `.env.example`.
 
 ## Скрипты
 
-| Команда              | Что делает                           |
-| -------------------- | ------------------------------------ |
-| `bun dev`            | Запускает dev-сервер Vite            |
-| `bun run build`      | Собирает проект и проверяет типы     |
-| `bun run preview`    | Открывает production-сборку          |
-| `bun run lint`       | Запускает ESLint с автоисправлением  |
-| `bun run format`     | Форматирует проект Prettier          |
-| `bun run type-check` | Проверяет TypeScript через `vue-tsc` |
+| Команда                | Что делает                           |
+| ---------------------- | ------------------------------------ |
+| `bun dev`              | Запускает dev-сервер Vite            |
+| `bun run build`        | Собирает проект и проверяет типы     |
+| `bun run preview`      | Открывает production-сборку          |
+| `bun run lint`         | Запускает ESLint с автоисправлением  |
+| `bun run lint:check`   | Проверяет ESLint без изменений       |
+| `bun run format`       | Форматирует проект Prettier          |
+| `bun run format:check` | Проверяет форматирование             |
+| `bun run type-check`   | Проверяет TypeScript через `vue-tsc` |
 
 ## Структура
 
@@ -108,10 +112,14 @@ src/
 | `/api/v1/api-keys` | Auth   |
 | `/api/v1/links`    | Link   |
 
-В production те же пути должен проксировать Nginx.
+В production те же пути проксирует Nginx.
 
 ## Соглашения
 
-Коммиты оформляются по Conventional Commits. Перед коммитом Husky запускает Prettier, ESLint и проверку типов. Имя ветки проверяется перед пушем.
+Проект использует Conventional Commits и отдельные ветки для изменений. Перед коммитом Husky запускает Prettier, ESLint и проверку типов, а имя ветки проверяется перед пушем. Подробные правила — в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Docker
+
+Frontend собирается в Docker-образ с Nginx. Сборка, параметры запуска, приватный GHCR и локальная демонстрация описаны в [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Лицензия — MIT.
