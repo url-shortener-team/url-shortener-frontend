@@ -32,6 +32,7 @@
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@iconify-json/lucide": "^1.2.165",
     "@nuxt/ui": "^4.13.1",
+    "@tanstack/charts": "^1.5.0",
     "@tanstack/vue-query": "^5.108.7",
     "pinia": "^4.0.3",
     "tailwindcss": "^4.3.5",
