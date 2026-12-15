@@ -64,6 +64,10 @@ export function getAnalyticsErrorMessage(error: unknown): string {
     return 'Не удалось загрузить аналитику. Попробуйте ещё раз.'
   }
 
+  if (error.status === 400) {
+    return 'Некорректный запрос. Проверьте параметры и попробуйте снова.'
+  }
+
   if (error.status === 401) {
     return 'Сессия истекла. Войдите снова.'
   }
@@ -74,6 +78,22 @@ export function getAnalyticsErrorMessage(error: unknown): string {
 
   if (error.status === 404) {
     return 'Ссылка не найдена. Возможно, она удалена или принадлежит другому пользователю.'
+  }
+
+  if (error.status === 409) {
+    return 'Запрос конфликтует с текущим состоянием. Обновите страницу и попробуйте снова.'
+  }
+
+  if (error.status === 410) {
+    return 'Ссылка истекла, отозвана или лимит переходов исчерпан.'
+  }
+
+  if (error.status === 422) {
+    return 'Проверьте параметры запроса и попробуйте снова.'
+  }
+
+  if (error.status === 429) {
+    return 'Слишком много попыток. Попробуйте позже.'
   }
 
   if (error.status === 503) {
@@ -88,6 +108,10 @@ export function getAnalyticsErrorMessage(error: unknown): string {
 }
 
 export function getCreateLinkErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 400) {
+    return 'Некорректный запрос. Проверьте параметры ссылки и попробуйте снова.'
+  }
+
   if (error instanceof ApiError && error.status === 409) {
     return 'Этот короткий код уже занят. Выберите другой.'
   }
@@ -114,8 +138,16 @@ export function getLinkErrorMessage(error: unknown): string {
     return 'Не удалось выполнить запрос. Попробуйте ещё раз.'
   }
 
+  if (error.status === 400) {
+    return 'Некорректный запрос. Проверьте параметры и попробуйте снова.'
+  }
+
   if (error.status === 401) {
     return 'Сессия истекла. Войдите снова.'
+  }
+
+  if (error.status === 403) {
+    return 'Недостаточно прав для выполнения действия.'
   }
 
   if (error.status === 404) {
@@ -126,8 +158,16 @@ export function getLinkErrorMessage(error: unknown): string {
     return 'Ссылка уже неактивна.'
   }
 
+  if (error.status === 410) {
+    return 'Ссылка истекла, отозвана или лимит переходов исчерпан.'
+  }
+
   if (error.status === 422) {
     return 'Некорректный запрос. Обновите страницу и попробуйте снова.'
+  }
+
+  if (error.status === 429) {
+    return 'Слишком много попыток. Попробуйте позже.'
   }
 
   if (error.status === 503) {
