@@ -3,7 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApiKey, deleteApiKey, getApiKeys } from '../apiKeys'
 import * as authApi from '../auth'
 import { setAccessToken } from '../client'
-import { createLink, deleteLink, getLinkAnalytics, getLinks, revokeLink } from '../links'
+import {
+  createLink,
+  deleteLink,
+  getLinkAnalytics,
+  getLinks,
+  revokeLink,
+  updateLink,
+} from '../links'
 
 interface ApiCase {
   auth?: boolean
@@ -31,6 +38,7 @@ function okResponse(): Response {
 
 const credentials = { password: 'secret-password', username: 'team_user' }
 const linkPayload = { original_url: 'https://example.com/page' }
+const updatePayload = { max_uses: 20, title: 'Updated title' }
 const keyPayload = { name: 'CI key' }
 
 const cases: ApiCase[] = [
@@ -106,6 +114,14 @@ const cases: ApiCase[] = [
     name: 'getLinkAnalytics',
     path: '/api/v1/links/link-1/analytics?period=30d',
     run: () => getLinkAnalytics('link-1', '30d'),
+  },
+  {
+    auth: true,
+    body: updatePayload,
+    method: 'PATCH',
+    name: 'updateLink',
+    path: '/api/v1/links/link-1',
+    run: () => updateLink('link-1', updatePayload),
   },
   {
     auth: true,

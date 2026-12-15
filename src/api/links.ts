@@ -40,6 +40,13 @@ export interface LinkItem {
 
 export type LinkStatus = 'active' | 'expired' | 'limit_reached' | 'revoked'
 
+export interface UpdateLinkPayload {
+  expires_at?: null | string
+  max_uses?: null | number
+  title?: null | string
+  ttl_seconds?: number
+}
+
 export function createLink(payload: CreateLinkPayload): Promise<LinkItem> {
   return apiRequest<LinkItem>('/api/v1/links', {
     auth: true,
@@ -185,9 +192,69 @@ export function getLinks(): Promise<LinkItem[]> {
   return apiRequest<LinkItem[]>('/api/v1/links', { auth: true })
 }
 
+export function getUpdateLinkErrorMessage(error: unknown): string {
+  if (error instanceof TypeError) {
+    return 'Не удалось связаться с сервером. Проверьте подключение и попробуйте снова.'
+  }
+
+  if (!(error instanceof ApiError)) {
+    return 'Не удалось обновить ссылку. Попробуйте ещё раз.'
+  }
+
+  if (error.status === 400) {
+    return 'Некорректный запрос. Проверьте параметры ссылки и попробуйте снова.'
+  }
+
+  if (error.status === 401) {
+    return 'Сессия истекла. Войдите снова.'
+  }
+
+  if (error.status === 403) {
+    return 'Недостаточно прав для редактирования этой ссылки.'
+  }
+
+  if (error.status === 404) {
+    return 'Ссылка не найдена. Возможно, она удалена или принадлежит другому пользователю.'
+  }
+
+  if (error.status === 409) {
+    return 'Ссылка неактивна — редактировать можно только активные ссылки. Обновите список.'
+  }
+
+  if (error.status === 410) {
+    return 'Ссылка истекла, отозвана или лимит переходов исчерпан.'
+  }
+
+  if (error.status === 422) {
+    return 'Некорректные параметры ссылки. Проверьте срок действия и лимит переходов.'
+  }
+
+  if (error.status === 429) {
+    return 'Слишком много попыток. Попробуйте позже.'
+  }
+
+  if (error.status === 503) {
+    return 'Сервис ссылок временно недоступен. Попробуйте позже.'
+  }
+
+  if (error.status >= 500) {
+    return 'Сервис временно недоступен. Попробуйте позже.'
+  }
+
+  return 'Не удалось обновить ссылку. Попробуйте ещё раз.'
+}
+
 export function revokeLink(id: string): Promise<LinkItem> {
   return apiRequest<LinkItem>(`/api/v1/links/${id}/revoke`, {
     auth: true,
     method: 'POST',
+  })
+}
+
+export function updateLink(id: string, payload: UpdateLinkPayload): Promise<LinkItem> {
+  return apiRequest<LinkItem>(`/api/v1/links/${id}`, {
+    auth: true,
+    json: payload,
+    method: 'PATCH',
   })
 }
