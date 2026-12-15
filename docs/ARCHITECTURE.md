@@ -70,6 +70,7 @@ Auth Service выдаёт Access Token и Refresh Token.
 - Refresh Token передаётся в HttpOnly cookie.
 - Для изменяющих auth-запросов используются `credentials: 'include'` и заголовок `X-CSRF-Protection: 1`.
 - При старте приложения выполняется refresh и запрос `/api/v1/auth/me`.
+- При `401` защищённого запроса Access Token обновляется через Refresh Token, после чего исходный запрос повторяется один раз. Параллельные запросы используют один общий refresh; при его ошибке сессия очищается и открывается `/login` с возвратом на исходную страницу. Запросы входа, регистрации и refresh не запускают автообновление.
 - GitHub OAuth начинается через `/api/v1/auth/github/login`, после callback приложение возвращается на `/auth/callback` и получает сессию через refresh.
 
 Конкретные URL и параметры cookie задаются конфигурацией Auth Service.
