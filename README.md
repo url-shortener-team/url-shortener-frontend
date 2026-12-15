@@ -56,6 +56,8 @@ LINK_PROXY_TARGET=http://localhost:8001
 | `bun run format`       | Форматирует проект Prettier          |
 | `bun run format:check` | Проверяет форматирование             |
 | `bun run type-check`   | Проверяет TypeScript через `vue-tsc` |
+| `bun run test`         | Запускает unit-тесты Vitest          |
+| `bun run test:watch`   | Запускает тесты в watch-режиме       |
 
 ## Структура
 
@@ -81,9 +83,19 @@ src/
     index.ts           # маршруты и заголовки страниц
   stores/
     auth.ts            # сессия пользователя
+  utils/
+    analytics.ts       # форматирование, график и CSV аналитики
+    apiKeys.ts         # валидация формы API-ключа
+    authForms.ts       # валидация входа/регистрации и redirect
+    chart.ts           # расчёты графика и скроллбара
+    createLink.ts      # валидация и payload формы создания ссылки
+    format.ts          # форматирование дат
+    links.ts           # отображение переходов ссылки
   App.vue
   main.ts
 ```
+
+Тесты лежат рядом с кодом в `__tests__` и запускаются через `bun run test`.
 
 ## Маршруты
 

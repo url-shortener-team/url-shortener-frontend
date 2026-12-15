@@ -14,3 +14,11 @@ if ! bunx validate-branch-name; then
 fi
 
 printf "${GREEN}[pre-push] Branch name is valid.${RESET}\n"
+
+printf "${CYAN}[pre-push] Running tests...${RESET}\n"
+if ! bun run test; then
+  printf "${RED}[pre-push] Tests failed.${RESET}\n"
+  exit 1
+fi
+
+printf "${GREEN}[pre-push] Tests passed.${RESET}\n"

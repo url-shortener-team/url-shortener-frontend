@@ -9,6 +9,17 @@ import { scaleOrdinal } from '@tanstack/charts/scales/ordinal'
 import { scalePoint } from '@tanstack/charts/scales/point'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { formatAnalyticsCount } from '@/utils/analytics'
+import {
+  clamp,
+  getAnalyticsYAxisTicks,
+  getChartMinWidth,
+  getChartScrollStep,
+  getScrollLeftFromTrackPosition,
+  getScrollThumbLeft,
+  getScrollThumbWidth,
+} from '@/utils/chart'
+
 interface ChartRow {
   category: string
   value: number
@@ -31,8 +42,6 @@ const props = withDefaults(
   { height: 300, surface: 'card' },
 )
 
-const numberFormatter = new Intl.NumberFormat('ru-RU')
-
 const axisOverlayRef = ref<HTMLElement>()
 const axisWidth = ref(0)
 const clientWidth = ref(0)
@@ -45,7 +54,7 @@ const scrollLeft = ref(0)
 const scrollWidth = ref(0)
 const trackRef = ref<HTMLElement>()
 
-const minWidth = computed(() => props.data.length * (props.type === 'bar' ? 14 : 10))
+const minWidth = computed(() => getChartMinWidth(props.data.length, props.type))
 const rows = computed<ChartRow[]>(() =>
   props.data.map((row) => ({
     category: 'visits',
@@ -53,34 +62,7 @@ const rows = computed<ChartRow[]>(() =>
     x: String(row.date),
   })),
 )
-const yTicks = computed(() => {
-  let max = 0
-
-  for (const row of rows.value) {
-    if (row.value > max) max = row.value
-  }
-
-  if (max <= 0) return [0, 1]
-
-  const rawStep = max / 5
-  const power = 10 ** Math.floor(Math.log10(rawStep))
-  const fraction = rawStep / power
-  let niceFraction = 10
-
-  if (fraction <= 1) niceFraction = 1
-  else if (fraction <= 2) niceFraction = 2
-  else if (fraction <= 5) niceFraction = 5
-
-  const step = Math.max(1, Math.round(niceFraction * power))
-  const top = Math.max(step, Math.ceil(max / step) * step)
-  const ticks: number[] = []
-
-  for (let value = 0; value <= top; value += step) {
-    ticks.push(value)
-  }
-
-  return ticks
-})
+const yTicks = computed(() => getAnalyticsYAxisTicks(rows.value.map((row) => row.value)))
 const definition = computed(() => {
   const ticks = yTicks.value
   const top = ticks.at(-1) ?? 1
@@ -116,7 +98,7 @@ const definition = computed(() => {
       y: {
         axis: {
           ticks: {
-            format: formatCount,
+            format: formatAnalyticsCount,
             values: ticks,
           },
         },
@@ -132,16 +114,10 @@ const overlayBackground = computed(() =>
     ? 'var(--ui-bg)'
     : 'color-mix(in oklab, var(--ui-bg-elevated) 50%, var(--ui-bg))',
 )
-const thumbWidth = computed(() =>
-  scrollWidth.value
-    ? Math.max(12, Math.min(100, (clientWidth.value / scrollWidth.value) * 100))
-    : 0,
+const thumbWidth = computed(() => getScrollThumbWidth(clientWidth.value, scrollWidth.value))
+const thumbLeft = computed(() =>
+  getScrollThumbLeft(clientWidth.value, scrollLeft.value, scrollWidth.value, thumbWidth.value),
 )
-const thumbLeft = computed(() => {
-  const maxScroll = scrollWidth.value - clientWidth.value
-
-  return maxScroll > 0 ? (scrollLeft.value / maxScroll) * (100 - thumbWidth.value) : 0
-})
 
 onMounted(() => {
   updateScrollState()
@@ -168,14 +144,6 @@ watch(
     syncAxisOverlay()
   },
 )
-
-function clamp(value: number, max: number): number {
-  return Math.min(max, Math.max(0, value))
-}
-
-function formatCount(value: number): string {
-  return numberFormatter.format(value)
-}
 
 function getSvg(): SVGSVGElement | undefined {
   return root.value?.querySelector<SVGSVGElement>('svg.ts-chart') ?? undefined
@@ -241,7 +209,7 @@ function scrollChart(direction: -1 | 1): void {
 
   if (!container) return
 
-  const amount = Math.max(160, Math.round(container.clientWidth * 0.75))
+  const amount = getChartScrollStep(container.clientWidth)
 
   container.scrollBy({ behavior: 'smooth', left: direction * amount })
 }
@@ -253,10 +221,9 @@ function scrollToTrackPosition(clientX: number): void {
   if (!container || !track) return
 
   const rect = track.getBoundingClientRect()
-  const ratio = clamp((clientX - rect.left) / rect.width, 1)
   const maxScroll = container.scrollWidth - container.clientWidth
 
-  container.scrollLeft = ratio * maxScroll
+  container.scrollLeft = getScrollLeftFromTrackPosition(clientX, rect.left, rect.width, maxScroll)
   updateScrollState()
 }
 
@@ -348,7 +315,7 @@ defineExpose({ getSvg })
             :categories="[{ color: 'primary', key: 'visits', label: 'Переходы' }]"
             :data="props.data"
             :definition="definition"
-            :format="formatCount"
+            :format="formatAnalyticsCount"
             :height="props.height"
             index="date"
             :type="props.type"
@@ -362,7 +329,7 @@ defineExpose({ getSvg })
                 />
                 <span class="text-muted">Переходы</span>
                 <span class="ms-auto ps-4 tabular-nums">
-                  {{ formatCount(Number(tooltipRows[0]?.value ?? 0)) }}
+                  {{ formatAnalyticsCount(Number(tooltipRows[0]?.value ?? 0)) }}
                 </span>
               </div>
             </template>

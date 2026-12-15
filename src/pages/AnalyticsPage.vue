@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import type { ChartData, DropdownMenuItem, TabsItem } from '@nuxt/ui'
+import type { ChartData, DropdownMenuItem } from '@nuxt/ui'
 
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { type AnalyticsPeriod, getAnalyticsErrorMessage, getLinkAnalytics } from '@/api/links'
-
-type ChartType = 'bar' | 'line'
+import {
+  analyticsPeriodItems,
+  buildAnalyticsChartData,
+  buildAnalyticsCsv,
+  type ChartType,
+  chartTypeItems,
+  formatAnalyticsCount,
+  isChartTypeToggleVisible,
+} from '@/utils/analytics'
 
 const route = useRoute()
 const toast = useToast()
@@ -17,28 +24,6 @@ const fullscreenChartHeight = ref(500)
 const isFullscreenOpen = ref(false)
 const pageChartRef = ref<{ getSvg: () => SVGSVGElement | undefined }>()
 const period = ref<AnalyticsPeriod>('7d')
-
-const periodItems: TabsItem[] = [
-  { label: '7 дней', value: '7d' },
-  { label: '30 дней', value: '30d' },
-  { label: 'Всё время', value: 'all' },
-]
-
-const chartTypeItems: TabsItem[] = [
-  { label: 'Столбцы', value: 'bar' },
-  { label: 'Линия', value: 'line' },
-]
-
-const dayFormatter = new Intl.DateTimeFormat('ru-RU', {
-  day: 'numeric',
-  month: 'short',
-})
-const dayWithYearFormatter = new Intl.DateTimeFormat('ru-RU', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-const numberFormatter = new Intl.NumberFormat('ru-RU')
 
 const linkId = computed(() => {
   const id = route.params.id
@@ -61,10 +46,7 @@ const {
 
 const errorMessage = computed(() => (isError.value ? getAnalyticsErrorMessage(error.value) : ''))
 const chartData = computed<ChartData[]>(() =>
-  (analytics.value?.days ?? []).map((day) => ({
-    date: formatDay(day.date, period.value === 'all'),
-    visits: day.count,
-  })),
+  buildAnalyticsChartData(analytics.value?.days ?? [], period.value),
 )
 
 const downloadItems: DropdownMenuItem[] = [
@@ -136,28 +118,13 @@ function downloadCsv(): void {
 
   if (!data) return
 
-  const rows = [['Дата', 'Переходы'], ...data.days.map((day) => [day.date, String(day.count)])]
-  const csv = `\u{FEFF}${rows.map((row) => row.join(';')).join('\r\n')}`
+  const csv = buildAnalyticsCsv(data)
 
   downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `analytics-${period.value}.csv`)
   toast.add({
     color: 'success',
     title: 'Данные скачаны',
   })
-}
-
-function formatCount(value: number): string {
-  return numberFormatter.format(value)
-}
-
-function formatDay(value: string, hasYear: boolean): string {
-  const [year, month, day] = value.split('-').map(Number)
-
-  if (!year || !month || !day) return value
-
-  const date = new Date(year, month - 1, day)
-
-  return hasYear ? dayWithYearFormatter.format(date) : dayFormatter.format(date)
 }
 
 function getChartSvg(): SVGSVGElement | undefined {
@@ -311,11 +278,11 @@ function serializeChartSvg(svg: SVGSVGElement): string {
           v-model="period"
           class="w-full sm:w-fit"
           :content="false"
-          :items="periodItems"
+          :items="analyticsPeriodItems"
           size="sm"
         />
 
-        <div v-if="analytics && analytics.total_visits > 0">
+        <div v-if="analytics && isChartTypeToggleVisible(analytics.total_visits)">
           <UTabs
             v-model="chartType"
             class="w-full sm:w-fit"
@@ -363,7 +330,7 @@ function serializeChartSvg(svg: SVGSVGElement): string {
         <UCard variant="subtle">
           <p class="text-sm text-muted">Всего переходов</p>
           <p class="mt-1 font-display text-3xl font-semibold">
-            {{ formatCount(analytics.total_visits) }}
+            {{ formatAnalyticsCount(analytics.total_visits) }}
           </p>
         </UCard>
 

@@ -12,6 +12,8 @@ import {
   type LinkStatus,
   revokeLink,
 } from '@/api/links'
+import { formatOptionalDateTime } from '@/utils/format'
+import { formatLinkUses } from '@/utils/links'
 
 const queryClient = useQueryClient()
 const toast = useToast()
@@ -112,21 +114,6 @@ async function copyShortUrl(link: LinkItem): Promise<void> {
       title: 'Не удалось скопировать ссылку',
     })
   }
-}
-
-function formatDate(value?: string): string {
-  if (!value) return 'Без срока'
-
-  return new Intl.DateTimeFormat('ru-RU', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value))
-}
-
-function formatUses(link: LinkItem): string {
-  return typeof link.max_uses === 'number'
-    ? `${link.use_count} / ${link.max_uses}`
-    : String(link.use_count)
 }
 
 function getActions(link: LinkItem): DropdownMenuItem[] {
@@ -308,10 +295,12 @@ function openCreate(): void {
               </div>
 
               <div class="grid gap-x-6 gap-y-1 text-xs text-muted sm:grid-cols-2">
-                <span>Создана: {{ formatDate(link.created_at) }}</span>
-                <span>Переходы: {{ formatUses(link) }}</span>
-                <span>Истекает: {{ formatDate(link.expires_at) }}</span>
-                <span v-if="link.revoked_at">Отозвана: {{ formatDate(link.revoked_at) }}</span>
+                <span>Создана: {{ formatOptionalDateTime(link.created_at) }}</span>
+                <span>Переходы: {{ formatLinkUses(link) }}</span>
+                <span>Истекает: {{ formatOptionalDateTime(link.expires_at) }}</span>
+                <span v-if="link.revoked_at">
+                  Отозвана: {{ formatOptionalDateTime(link.revoked_at) }}
+                </span>
               </div>
 
               <div class="flex flex-wrap gap-2">
