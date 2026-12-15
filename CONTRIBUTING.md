@@ -70,7 +70,7 @@ Husky запускает проверки автоматически:
 
 - `pre-commit` — Prettier и ESLint для staged-файлов, затем typecheck;
 - `commit-msg` — commitlint;
-- `pre-push` — проверка имени ветки.
+- `pre-push` — проверка имени ветки и запуск тестов (`bun run test`).
 
 Не обходите хуки через `--no-verify`. Если проверка упала, исправьте причину.
 

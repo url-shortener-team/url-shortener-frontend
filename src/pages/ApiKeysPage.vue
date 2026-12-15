@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormError, FormSubmitEvent } from '@nuxt/ui'
+import type { FormSubmitEvent } from '@nuxt/ui'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, reactive, ref, watch } from 'vue'
@@ -13,6 +13,8 @@ import {
   getApiKeys,
 } from '@/api/apiKeys'
 import { ApiError } from '@/api/client'
+import { validateCreateApiKeyForm } from '@/utils/apiKeys'
+import { formatDateTime } from '@/utils/format'
 
 interface CreateApiKeyForm {
   name: string
@@ -109,13 +111,6 @@ async function copyCreatedKey(): Promise<void> {
   }
 }
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('ru-RU', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value))
-}
-
 async function onSubmit(event: FormSubmitEvent<CreateApiKeyForm>): Promise<void> {
   createError.value = ''
 
@@ -141,20 +136,6 @@ function resetCreateForm(): void {
   createForm.name = ''
   createError.value = ''
   createdKey.value = undefined
-}
-
-function validateCreateForm(state: Partial<CreateApiKeyForm>): FormError[] {
-  const name = state.name?.trim() ?? ''
-
-  if (!name) {
-    return [{ message: 'Введите название ключа.', name: 'name' }]
-  }
-
-  if (name.length > 100) {
-    return [{ message: 'Название должно содержать не больше 100 символов.', name: 'name' }]
-  }
-
-  return []
 }
 </script>
 
@@ -240,7 +221,7 @@ function validateCreateForm(state: Partial<CreateApiKeyForm>): FormError[] {
                 <UIcon class="size-4 shrink-0 text-muted" name="i-lucide-key-round" />
                 <p class="truncate font-medium">{{ key.name }}</p>
               </div>
-              <p class="mt-1 text-sm text-muted">Создан: {{ formatDate(key.created_at) }}</p>
+              <p class="mt-1 text-sm text-muted">Создан: {{ formatDateTime(key.created_at) }}</p>
             </div>
 
             <UButton
@@ -291,7 +272,7 @@ function validateCreateForm(state: Partial<CreateApiKeyForm>): FormError[] {
             class="space-y-4"
             :disabled="isCreating"
             :state="createForm"
-            :validate="validateCreateForm"
+            :validate="validateCreateApiKeyForm"
             @submit="onSubmit"
           >
             <UFormField name="name" required>

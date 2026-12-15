@@ -6,8 +6,7 @@ import { useRouter } from 'vue-router'
 
 import { type Credentials, getAuthErrorMessage } from '@/api/auth'
 import { useAuthStore } from '@/stores/auth'
-
-const usernamePattern = /^[A-Za-z0-9_-]{3,64}$/
+import { validateRegisterCredentials } from '@/utils/authForms'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -57,26 +56,7 @@ async function onSubmit(event: FormSubmitEvent<Credentials>): Promise<void> {
 function validate(state: Partial<Credentials>): FormError[] {
   errorMessage.value = ''
 
-  const errors: FormError[] = []
-  const username = state.username?.trim() ?? ''
-  const password = state.password ?? ''
-
-  if (!username) {
-    errors.push({ message: 'Введите имя пользователя.', name: 'username' })
-  } else if (!usernamePattern.test(username)) {
-    errors.push({
-      message: 'Имя: 3–64 символа, латинские буквы, цифры, «_» или «-».',
-      name: 'username',
-    })
-  }
-
-  if (!password) {
-    errors.push({ message: 'Придумайте пароль.', name: 'password' })
-  } else if (password.length < 15 || password.length > 128) {
-    errors.push({ message: 'Пароль должен содержать от 15 до 128 символов.', name: 'password' })
-  }
-
-  return errors
+  return validateRegisterCredentials(state)
 }
 </script>
 
