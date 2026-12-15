@@ -27,6 +27,11 @@ export const useAuthStore = defineStore('auth', () => {
     setAccessToken()
   }
 
+  function expireSession(): void {
+    clearSession()
+    initialized.value = true
+  }
+
   async function loadUser(): Promise<void> {
     user.value = await authApi.getMe()
   }
@@ -34,27 +39,29 @@ export const useAuthStore = defineStore('auth', () => {
   async function performRefresh(): Promise<void> {
     const session = await authApi.refresh()
     applySession(session)
-    await loadUser()
   }
 
   async function refreshSession(): Promise<void> {
     if (refreshPromise) {
-      await refreshPromise
-      return
+      return refreshPromise
     }
 
-    refreshPromise = performRefresh()
+    const currentRefresh = performRefresh()
+    refreshPromise = currentRefresh
 
     try {
-      await refreshPromise
+      await currentRefresh
     } finally {
-      refreshPromise = undefined
+      if (refreshPromise === currentRefresh) {
+        refreshPromise = undefined
+      }
     }
   }
 
   async function runInitialize(): Promise<void> {
     try {
       await refreshSession()
+      await loadUser()
     } catch {
       clearSession()
     } finally {
@@ -104,6 +111,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function completeOAuth(): Promise<void> {
     if (!isAuthenticated.value) {
       await refreshSession()
+      await loadUser()
     }
 
     initialized.value = true
@@ -121,6 +129,7 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     accessToken,
     completeOAuth,
+    expireSession,
     initialize,
     initialized,
     isAuthenticated,
