@@ -14,6 +14,7 @@ declare module 'vue' {
     AnalyticsChart: typeof import('./src/components/AnalyticsChart.vue')['default']
     AppHeader: typeof import('./src/components/AppHeader.vue')['default']
     CreateLinkForm: typeof import('./src/components/CreateLinkForm.vue')['default']
+    EditLinkModal: typeof import('./src/components/EditLinkModal.vue')['default']
     FieldHint: typeof import('./src/components/FieldHint.vue')['default']
     LinkShortenDemo: typeof import('./src/components/LinkShortenDemo.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

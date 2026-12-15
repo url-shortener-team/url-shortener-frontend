@@ -12,6 +12,7 @@ import {
   type LinkStatus,
   revokeLink,
 } from '@/api/links'
+import EditLinkModal from '@/components/EditLinkModal.vue'
 import { formatOptionalDateTime } from '@/utils/format'
 import { formatLinkUses } from '@/utils/links'
 
@@ -19,6 +20,8 @@ const queryClient = useQueryClient()
 const toast = useToast()
 
 const confirmOpen = ref(false)
+const editLink = ref<LinkItem>()
+const editOpen = ref(false)
 const isCreateView = ref(false)
 const pendingAction = ref<'delete' | 'revoke'>()
 const selectedLink = ref<LinkItem>()
@@ -121,6 +124,12 @@ function getActions(link: LinkItem): DropdownMenuItem[] {
 
   return [
     {
+      disabled: link.status !== 'active',
+      icon: 'i-lucide-pencil',
+      label: 'Редактировать',
+      onSelect: () => openEdit(link),
+    },
+    {
       disabled: isInactive,
       icon: 'i-lucide-ban',
       label: 'Отозвать',
@@ -147,6 +156,13 @@ function openConfirm(link: LinkItem, action: 'delete' | 'revoke'): void {
 
 function openCreate(): void {
   isCreateView.value = true
+}
+
+function openEdit(link: LinkItem): void {
+  if (link.status !== 'active') return
+
+  editLink.value = link
+  editOpen.value = true
 }
 </script>
 
@@ -325,6 +341,8 @@ function openCreate(): void {
           </UCard>
         </div>
       </template>
+
+      <EditLinkModal v-model:open="editOpen" :link="editLink" />
 
       <UModal
         v-model:open="confirmOpen"

@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { getApiKeyErrorMessage } from '../apiKeys'
 import { getAuthErrorMessage, getOAuthErrorMessage } from '../auth'
 import { ApiError } from '../client'
-import { getAnalyticsErrorMessage, getCreateLinkErrorMessage, getLinkErrorMessage } from '../links'
+import {
+  getAnalyticsErrorMessage,
+  getCreateLinkErrorMessage,
+  getLinkErrorMessage,
+  getUpdateLinkErrorMessage,
+} from '../links'
 
 function apiError(status: number): ApiError {
   return new ApiError(status, 'error', {})
@@ -98,6 +103,35 @@ describe('link error messages', () => {
     )
     expect(getCreateLinkErrorMessage(new Error('unknown'))).toBe(
       'Не удалось выполнить запрос. Попробуйте ещё раз.',
+    )
+  })
+})
+
+describe('getUpdateLinkErrorMessage', () => {
+  it.each([
+    [400, 'Некорректный запрос. Проверьте параметры ссылки и попробуйте снова.'],
+    [401, 'Сессия истекла. Войдите снова.'],
+    [403, 'Недостаточно прав для редактирования этой ссылки.'],
+    [404, 'Ссылка не найдена. Возможно, она удалена или принадлежит другому пользователю.'],
+    [409, 'Ссылка неактивна — редактировать можно только активные ссылки. Обновите список.'],
+    [410, 'Ссылка истекла, отозвана или лимит переходов исчерпан.'],
+    [422, 'Некорректные параметры ссылки. Проверьте срок действия и лимит переходов.'],
+    [429, 'Слишком много попыток. Попробуйте позже.'],
+    [503, 'Сервис ссылок временно недоступен. Попробуйте позже.'],
+    [500, 'Сервис временно недоступен. Попробуйте позже.'],
+  ])('maps update HTTP %i', (status, message) => {
+    expect(getUpdateLinkErrorMessage(apiError(status))).toBe(message)
+  })
+
+  it('handles network, unknown and fallback errors', () => {
+    expect(getUpdateLinkErrorMessage(new TypeError('network'))).toBe(
+      'Не удалось связаться с сервером. Проверьте подключение и попробуйте снова.',
+    )
+    expect(getUpdateLinkErrorMessage(new Error('unknown'))).toBe(
+      'Не удалось обновить ссылку. Попробуйте ещё раз.',
+    )
+    expect(getUpdateLinkErrorMessage(apiError(418))).toBe(
+      'Не удалось обновить ссылку. Попробуйте ещё раз.',
     )
   })
 })
